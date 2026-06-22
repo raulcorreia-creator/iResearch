@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="11A491" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="true" userDefinedModelVersionIdentifier="">
-    <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="class">
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24512" systemVersion="24G720" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
+    <entity name="Participant" representedClassName="Participant" syncable="YES">
+        <attribute name="researchID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="sex" optional="YES" attributeType="String"/>
+        <attribute name="species" optional="YES" attributeType="String"/>
+        <attribute name="studies" optional="YES" attributeType="String"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relParPro" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Project" inverseName="participants" inverseEntity="Project"/>
+        <relationship name="relParRat" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Rats" inverseName="relRatPar" inverseEntity="Rats"/>
     </entity>
-    <elements>
-        <element name="Item" positionX="-63" positionY="-18" width="128" height="44"/>
-    </elements>
+    <entity name="Project" representedClassName="Project" syncable="YES">
+        <attribute name="colorHex" optional="YES" attributeType="String"/>
+        <attribute name="projectID" optional="YES" attributeType="String"/>
+        <attribute name="projectName" optional="YES" attributeType="String"/>
+        <attribute name="projectUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="participants" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParPro" inverseEntity="Participant"/>
+    </entity>
+    <entity name="Rats" representedClassName="Rats" syncable="YES">
+        <attribute name="bodyWeight" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="labID" optional="YES" attributeType="String"/>
+        <attribute name="ratID" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="ratUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="researchID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="subspecies" optional="YES" attributeType="String"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relRatPar" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParRat" inverseEntity="Participant"/>
+    </entity>
 </model>

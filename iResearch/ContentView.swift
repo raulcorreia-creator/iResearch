@@ -6,83 +6,83 @@
 //
 
 import SwiftUI
-import CoreData
 
 struct ContentView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Item.timestamp, ascending: true)],
-        animation: .default)
-    private var items: FetchedResults<Item>
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var selectedTab: AppTab? = .projects
 
     var body: some View {
-        NavigationView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp!, formatter: itemFormatter)")
-                    } label: {
-                        Text(item.timestamp!, formatter: itemFormatter)
+        if horizontalSizeClass == .regular {
+            NavigationSplitView {
+                List(selection: $selectedTab) {
+                    ForEach(AppTab.allCases) { tab in
+                        Label(tab.title, systemImage: tab.icon)
+                            .tag(tab)
                     }
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-#if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-#endif
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
+                .navigationTitle("iResearch")
+            } detail: {
+                if let selectedTab {
+                    selectedTab.destination
+                } else {
+                    Text("Select a section")
+                        .foregroundStyle(.secondary)
                 }
             }
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-            }
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            offsets.map { items[$0] }.forEach(viewContext.delete)
-
-            do {
-                try viewContext.save()
-            } catch {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                let nsError = error as NSError
-                fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
+            .navigationSplitViewStyle(.balanced)
+        } else {
+            TabView(selection: Binding(
+                get: { selectedTab ?? .projects },
+                set: { selectedTab = $0 }
+            )) {
+                ForEach(AppTab.allCases) { tab in
+                    tab.destination
+                        .tabItem {
+                            Label(tab.title, systemImage: tab.icon)
+                        }
+                        .tag(tab)
+                }
             }
         }
     }
 }
 
-private let itemFormatter: DateFormatter = {
-    let formatter = DateFormatter()
-    formatter.dateStyle = .short
-    formatter.timeStyle = .medium
-    return formatter
-}()
 
-#Preview {
-    ContentView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+// MARK: - Tab Definition
+enum AppTab: String, CaseIterable, Identifiable {
+    case projects
+    case participants
+    case statistics
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .projects: return "Projects"
+        case .participants: return "Participants"
+        case .statistics: return "Statistics"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .projects: return "folder.fill"
+        case .participants: return "person.2.fill"
+        case .statistics: return "chart.bar.fill"
+        }
+    }
+
+    @ViewBuilder
+    var destination: some View {
+        switch self {
+        case .projects:
+            NavigationStack { ProjectsView() }
+        case .participants:
+            NavigationStack { AllParticipantsView() }
+        case .statistics:
+            NavigationStack { StatisticsView() }
+        }
+    }
+
 }
+
