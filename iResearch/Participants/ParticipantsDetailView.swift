@@ -71,10 +71,12 @@ struct ParticipantDetailView: View {
                        .foregroundStyle(.secondary)
                } else {
                    ForEach(linkedProjects) { project in
-                       HStack {
-                           Image(systemName: "folder.fill")
-                               .foregroundStyle(.tint)
-                           Text(project.projectName ?? "Unnamed Project")
+                       NavigationLink(destination: MelodyValveUKView(participant: participant, project: project)) {
+                           HStack {
+                               Image(systemName: "folder.fill")
+                                   .foregroundStyle(.tint)
+                               Text(project.projectName ?? "Unnamed Project")
+                           }
                        }
                    }
                }

@@ -22,8 +22,12 @@ extension Participant {
     @NSManaged public var timestamp: Date?
     @NSManaged public var sex: String?
     @NSManaged public var species: String?
+    @NSManaged public var subspecies: String?
     @NSManaged public var relParRat: NSSet?
     @NSManaged public var relParPro: NSSet?
+    @NSManaged public var participantUUID: UUID?
+    @NSManaged public var relParHum: HumanSubject?
+
 
 
 }

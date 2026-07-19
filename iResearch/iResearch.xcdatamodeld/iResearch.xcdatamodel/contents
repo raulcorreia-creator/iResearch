@@ -1,11 +1,36 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24512" systemVersion="24G720" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
+    <entity name="HumanSubject" representedClassName="HumanSubject" syncable="YES">
+        <attribute name="dateOfBirth" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="firstName" optional="YES" attributeType="String"/>
+        <attribute name="height" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="humanUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="midName" optional="YES" attributeType="String"/>
+        <attribute name="surname" optional="YES" attributeType="String"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="weight" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <relationship name="relHumPar" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParHum" inverseEntity="Participant"/>
+    </entity>
+    <entity name="MelodyValveUK" representedClassName="MelodyValveUK" syncable="YES">
+        <attribute name="avsdType" optional="YES" attributeType="String"/>
+        <attribute name="mvrIndication" optional="YES" attributeType="String"/>
+        <attribute name="mvukUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="primaryCondition" optional="YES" attributeType="String"/>
+        <attribute name="projID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relMVUKParticipant" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParMVUK" inverseEntity="Participant"/>
+        <relationship name="relMVUKProject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project" inverseName="relProMVUK" inverseEntity="Project"/>
+    </entity>
     <entity name="Participant" representedClassName="Participant" syncable="YES">
+        <attribute name="participantUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="researchID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="sex" optional="YES" attributeType="String"/>
         <attribute name="species" optional="YES" attributeType="String"/>
         <attribute name="studies" optional="YES" attributeType="String"/>
+        <attribute name="subspecies" optional="YES" attributeType="String"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relParHum" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="HumanSubject" inverseName="relHumPar" inverseEntity="HumanSubject"/>
+        <relationship name="relParMVUK" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MelodyValveUK" inverseName="relMVUKParticipant" inverseEntity="MelodyValveUK"/>
         <relationship name="relParPro" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Project" inverseName="participants" inverseEntity="Project"/>
         <relationship name="relParRat" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Rats" inverseName="relRatPar" inverseEntity="Rats"/>
     </entity>
@@ -16,6 +41,7 @@
         <attribute name="projectUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="participants" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParPro" inverseEntity="Participant"/>
+        <relationship name="relProMVUK" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MelodyValveUK" inverseName="relMVUKProject" inverseEntity="MelodyValveUK"/>
     </entity>
     <entity name="Rats" representedClassName="Rats" syncable="YES">
         <attribute name="bodyWeight" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>

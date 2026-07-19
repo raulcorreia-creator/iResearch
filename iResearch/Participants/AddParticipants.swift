@@ -12,7 +12,6 @@ struct AddParticipantView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.dismiss) private var dismiss
 
-    // Fetch existing participants to auto-increment ID and build species list
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \Participant.researchID, ascending: false)]
     ) private var participants: FetchedResults<Participant>
@@ -21,12 +20,19 @@ struct AddParticipantView: View {
     @State private var selectedSex = "Unknown"
     @State private var showingAddSpecies = false
     @State private var newSpeciesName = ""
+    @State private var selectedSubspecies = ""
+    @State private var showingAddSubspecies = false
+    @State private var newSubspeciesName = ""
 
-    // Default species list stored in UserDefaults, grows over time
     @AppStorage("speciesList") private var speciesListData: String = "Human,Rat,Mouse,Rabbit"
+    @AppStorage("subspeciesList") private var subspeciesListData: String = ""
 
     var speciesList: [String] {
         speciesListData.split(separator: ",").map(String.init)
+    }
+
+    var subspeciesList: [String] {
+        subspeciesListData.split(separator: ",").map(String.init)
     }
 
     var nextResearchID: Int32 {
@@ -36,6 +42,8 @@ struct AddParticipantView: View {
 
     let sexOptions = ["Male", "Female", "Unknown"]
 
+    var project: Project? = nil
+
     var body: some View {
         NavigationStack {
             Form {
@@ -43,7 +51,6 @@ struct AddParticipantView: View {
                     Text(String(format: "%03d", nextResearchID))
                         .foregroundStyle(.secondary)
                 }
-
                 Section("Species") {
                     Picker("Species", selection: $selectedSpecies) {
                         ForEach(speciesList, id: \.self) { species in
@@ -51,14 +58,31 @@ struct AddParticipantView: View {
                         }
                     }
                     .pickerStyle(.menu)
-
                     Button {
                         showingAddSpecies = true
                     } label: {
                         Label("Add new species", systemImage: "plus.circle")
                     }
                 }
-
+                Section("Subspecies") {
+                    if subspeciesList.isEmpty {
+                        Text("No subspecies defined")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Picker("Subspecies", selection: $selectedSubspecies) {
+                            Text("None").tag("")
+                            ForEach(subspeciesList, id: \.self) { sub in
+                                Text(sub).tag(sub)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                    Button {
+                        showingAddSubspecies = true
+                    } label: {
+                        Label("Add new subspecies", systemImage: "plus.circle")
+                    }
+                }
                 Section("Sex") {
                     Picker("Sex", selection: $selectedSex) {
                         ForEach(sexOptions, id: \.self) { sex in
@@ -66,6 +90,18 @@ struct AddParticipantView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                }
+
+                if selectedSpecies.lowercased() == "human" {
+                    Section {
+                        HStack {
+                            Image(systemName: "person.fill.checkmark")
+                                .foregroundStyle(.tint)
+                            Text("A Human Subject record will be created automatically")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .navigationTitle("New Participant")
@@ -85,8 +121,17 @@ struct AddParticipantView: View {
             } message: {
                 Text("Enter the name of the new species to add to the list.")
             }
+            .alert("New Subspecies", isPresented: $showingAddSubspecies) {
+                TextField("Subspecies name", text: $newSubspeciesName)
+                Button("Add") { addSubspecies() }
+                Button("Cancel", role: .cancel) { newSubspeciesName = "" }
+            } message: {
+                Text("Enter the name of the new subspecies.")
+            }
         }
     }
+
+    // MARK: - Private Functions
 
     private func addSpecies() {
         let trimmed = newSpeciesName.trimmingCharacters(in: .whitespaces)
@@ -99,26 +144,42 @@ struct AddParticipantView: View {
         newSpeciesName = ""
     }
 
-
-    var project: Project? = nil
-
+    private func addSubspecies() {
+        let trimmed = newSubspeciesName.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, !subspeciesList.contains(trimmed) else {
+            newSubspeciesName = ""
+            return
+        }
+        subspeciesListData += subspeciesListData.isEmpty ? trimmed : ",\(trimmed)"
+        selectedSubspecies = trimmed
+        newSubspeciesName = ""
+    }
 
     private func save() {
         let newParticipant = Participant(context: viewContext)
+        newParticipant.participantUUID = UUID()
         newParticipant.researchID = nextResearchID
         newParticipant.species = selectedSpecies
         newParticipant.sex = selectedSex
         newParticipant.timestamp = Date()
-        
+        newParticipant.subspecies = selectedSubspecies.isEmpty ? nil : selectedSubspecies
+
+        if selectedSpecies.lowercased() == "human" {
+            let humanSubject = HumanSubject(context: viewContext)
+            humanSubject.humanUUID = UUID()
+            humanSubject.timestamp = Date()
+            humanSubject.relHumPar = newParticipant
+            newParticipant.relParHum = humanSubject
+        }
+
         if let project {
             project.addToParticipants(newParticipant)
         }
-        
+
         try? viewContext.save()
         dismiss()
     }
 
-    
 }
 
 #Preview {

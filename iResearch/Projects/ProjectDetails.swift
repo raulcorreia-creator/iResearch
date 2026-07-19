@@ -36,6 +36,7 @@ struct ProjectDetailView: View {
                 } else {
                     LabeledContent("Name", value: project.projectName ?? "Unnamed")
                     LabeledContent("ID", value: project.projectID ?? "—")
+                    LabeledContent("UUID", value: project.projectUUID?.uuidString ?? "—")
                 }
             }
 
@@ -46,14 +47,25 @@ struct ProjectDetailView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(linkedParticipants) { participant in
-                        NavigationLink(destination: ParticipantDetailView(participant: participant)) {
+                        NavigationLink(destination: destinationView(for: participant)) {
                             HStack(spacing: 12) {
                                 Image(systemName: participant.species?.lowercased() == "human" ? "person.fill" : "pawprint.fill")
                                     .foregroundStyle(.tint)
                                     .frame(width: 28)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(String(format: "ID: %03d", participant.researchID))
-                                        .font(.headline)
+                                    HStack(spacing: 6) {
+                                        Text(String(format: "ID: %03d", participant.researchID))
+                                            .font(.headline)
+                                        let first = participant.relParHum?.firstName ?? ""
+                                        let last = participant.relParHum?.surname ?? ""
+                                        let name = "\(first) \(last)".trimmingCharacters(in: .whitespaces)
+                                        if !name.isEmpty {
+                                            Text("·")
+                                                .foregroundStyle(.secondary)
+                                            Text(name)
+                                                .font(.headline)
+                                        }
+                                    }
                                     HStack(spacing: 6) {
                                         Text(participant.species ?? "Unknown")
                                         Text("·")
@@ -108,6 +120,18 @@ struct ProjectDetailView: View {
         }
     }
 
+    // MARK: - Router
+    @ViewBuilder
+    private func destinationView(for participant: Participant) -> some View {
+        switch project.projectName {
+        case "Melody Valve UK":
+            MelodyValveUKView(participant: participant, project: project)
+        default:
+            ParticipantDetailView(participant: participant)
+        }
+    }
+
+    // MARK: - Private Functions
     private func enterEditMode() {
         editedName = project.projectName ?? ""
         editedID = project.projectID ?? ""
@@ -130,3 +154,4 @@ struct ProjectDetailView: View {
         try? viewContext.save()
     }
 }
+

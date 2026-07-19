@@ -26,9 +26,13 @@ struct AllParticipantsView: View {
         return participants.filter {
             String($0.researchID).contains(searchText) ||
             ($0.species?.localizedCaseInsensitiveContains(searchText) ?? false) ||
-            ($0.sex?.localizedCaseInsensitiveContains(searchText) ?? false)
+            ($0.sex?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.subspecies?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.relParHum?.firstName?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.relParHum?.surname?.localizedCaseInsensitiveContains(searchText) ?? false)
         }
     }
+
 
     var body: some View {
         List {
@@ -39,13 +43,11 @@ struct AllParticipantsView: View {
             }
             .onDelete(perform: deleteParticipants)
         }
-        .searchable(text: $searchText, prompt: "Search by ID, species or sex")
+        .searchable(text: $searchText, prompt: "Search by ID, species, subspecies or sex")
         .navigationTitle("Participants")
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
                 EditButton()
-            }
-            ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     showingAddSheet = true
                 } label: {
@@ -53,6 +55,7 @@ struct AllParticipantsView: View {
                 }
             }
         }
+
         .sheet(isPresented: $showingAddSheet) {
             AddParticipantView()
         }
@@ -74,6 +77,13 @@ struct AllParticipantsView: View {
             }
         }
 
+        var displayName: String? {
+            guard let first = participant.relParHum?.firstName,
+                  let last = participant.relParHum?.surname,
+                  !first.isEmpty || !last.isEmpty else { return nil }
+            return "\(first) \(last)".trimmingCharacters(in: .whitespaces)
+        }
+
         var body: some View {
             HStack(spacing: 12) {
                 Image(systemName: speciesIcon)
@@ -81,10 +91,22 @@ struct AllParticipantsView: View {
                     .frame(width: 30)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("ID: \(String(format: "%03d", participant.researchID))")
-                        .font(.headline)
+                    HStack(spacing: 6) {
+                        Text("ID: \(String(format: "%03d", participant.researchID))")
+                            .font(.headline)
+                        if let name = displayName {
+                            Text("·")
+                                .foregroundStyle(.secondary)
+                            Text(name)
+                                .font(.headline)
+                        }
+                    }
                     HStack(spacing: 8) {
                         Text(participant.species ?? "Unknown species")
+                        if let sub = participant.subspecies, !sub.isEmpty {
+                            Text("·")
+                            Text(sub)
+                        }
                         Text("·")
                         Text(participant.sex ?? "Unknown sex")
                     }
@@ -95,5 +117,7 @@ struct AllParticipantsView: View {
             .padding(.vertical, 4)
         }
     }
+
+
 
 }

@@ -26,7 +26,9 @@ struct LinkParticipantView: View {
         if searchText.isEmpty { return unlinked }
         return unlinked.filter {
             String($0.researchID).contains(searchText) ||
-            ($0.species?.localizedCaseInsensitiveContains(searchText) ?? false)
+            ($0.species?.localizedCaseInsensitiveContains(searchText) ?? false) ||
+            ($0.subspecies?.localizedCaseInsensitiveContains(searchText) ?? false)
+
         }
     }
 
@@ -46,6 +48,10 @@ struct LinkParticipantView: View {
                                     .font(.headline)
                                 HStack(spacing: 6) {
                                     Text(participant.species ?? "Unknown")
+                                    if let sub = participant.subspecies, !sub.isEmpty {
+                                        Text("·")
+                                        Text(sub)
+                                    }
                                     Text("·")
                                     Text(participant.sex ?? "Unknown")
                                 }
