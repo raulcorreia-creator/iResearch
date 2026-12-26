@@ -102,7 +102,7 @@ struct PentoxifyllineRatView: View {
         }
 
         rat.ratID = Int16(number)
-        rat.researchID = Int32(participant.researchID)
+        rat.researchID = Int16(participant.researchID)
         rat.labID = labID.trimmingCharacters(in: .whitespacesAndNewlines)
         rat.subspecies = subspecies.trimmingCharacters(in: .whitespacesAndNewlines)
         rat.bodyWeight = bodyWeight.map { NSDecimalNumber(decimal: $0) }

@@ -30,6 +30,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		19D7D15630DF2EE7004C1055 /* Exceptions for "iResearch" folder in "iResearchUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Pentoxifylline/PentoxifyllineRatView.swift,
+			);
+			target = 31E328002FDB750B00CD0FD0 /* iResearchUITests */;
+		};
 		31E328092FDB750B00CD0FD0 /* Exceptions for "iResearch" folder in "iResearch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -44,6 +51,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				31E328092FDB750B00CD0FD0 /* Exceptions for "iResearch" folder in "iResearch" target */,
+				19D7D15630DF2EE7004C1055 /* Exceptions for "iResearch" folder in "iResearchUITests" target */,
 			);
 			path = iResearch;
 			sourceTree = "<group>";

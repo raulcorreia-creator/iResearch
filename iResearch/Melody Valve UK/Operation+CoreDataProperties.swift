@@ -18,7 +18,7 @@ extension Operation {
         return NSFetchRequest<Operation>(entityName: "Operation")
     }
 
-    @NSManaged public var operationUUID: Data?
+    @NSManaged public var operationUUID: UUID?
     @NSManaged public var timestamp: Date?
     @NSManaged public var name: String?
     @NSManaged public var opcsCode: String?

@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24512" systemVersion="24G720" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="25533" systemVersion="26B131" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
+    <entity name="Echo" representedClassName="Echo" syncable="YES">
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="echoUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="ef" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="efDescriptive" optional="YES" attributeType="String"/>
+        <attribute name="lvotVelocity" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="mrGrade" optional="YES" attributeType="String"/>
+        <attribute name="mvAnnulusSize" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="mvMeanGradient" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="mvPeakGradient" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="notes" optional="YES" attributeType="String"/>
+        <attribute name="rvFunction" optional="YES" attributeType="String"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="trGrade" optional="YES" attributeType="String"/>
+        <attribute name="trVelocity" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="type" optional="YES" attributeType="String"/>
+        <relationship name="relEchoMVUK" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MelodyValveUK" inverseName="echos" inverseEntity="MelodyValveUK"/>
+    </entity>
     <entity name="HumanSubject" representedClassName="HumanSubject" syncable="YES">
         <attribute name="dateOfBirth" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="firstName" optional="YES" attributeType="String"/>
@@ -12,18 +30,44 @@
         <relationship name="relHumPar" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParHum" inverseEntity="Participant"/>
     </entity>
     <entity name="MelodyValveUK" representedClassName="MelodyValveUK" syncable="YES">
+        <attribute name="ageAtSurgeryDays" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="avsdType" optional="YES" attributeType="String"/>
+        <attribute name="bypassTime" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="crossclampTime" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="dateOfSurgery" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dilatedSize" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="fenestration" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="hospital" optional="YES" attributeType="String"/>
+        <attribute name="hospitalNumber" optional="YES" attributeType="String"/>
         <attribute name="mvrIndication" optional="YES" attributeType="String"/>
         <attribute name="mvukUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="preopECMO" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="preopPAH" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="preopVentilation" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="primaryCondition" optional="YES" attributeType="String"/>
         <attribute name="projID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="sternotomyNumber" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="surgeryUrgency" optional="YES" attributeType="String"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="valveName" optional="YES" attributeType="String"/>
+        <attribute name="valveSize" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="ventricleBalance" optional="YES" attributeType="String"/>
+        <relationship name="echos" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Echo" inverseName="relEchoMVUK" inverseEntity="Echo"/>
+        <relationship name="operations" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Operation" inverseName="relOperationMVUK" inverseEntity="Operation"/>
+        <relationship name="reinterventions" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Reintervention" inverseName="relReintervMVUK" inverseEntity="Reintervention"/>
         <relationship name="relMVUKParticipant" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParMVUK" inverseEntity="Participant"/>
         <relationship name="relMVUKProject" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Project" inverseName="relProMVUK" inverseEntity="Project"/>
     </entity>
+    <entity name="Operation" representedClassName="Operation" syncable="YES">
+        <attribute name="name" optional="YES" attributeType="String"/>
+        <attribute name="opcsCode" optional="YES" attributeType="String"/>
+        <attribute name="operationUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <relationship name="relOperationMVUK" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MelodyValveUK" inverseName="operations" inverseEntity="MelodyValveUK"/>
+    </entity>
     <entity name="Participant" representedClassName="Participant" syncable="YES">
         <attribute name="participantUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
-        <attribute name="researchID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="researchID" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="sex" optional="YES" attributeType="String"/>
         <attribute name="species" optional="YES" attributeType="String"/>
         <attribute name="studies" optional="YES" attributeType="String"/>
@@ -48,9 +92,18 @@
         <attribute name="labID" optional="YES" attributeType="String"/>
         <attribute name="ratID" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="ratUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
-        <attribute name="researchID" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="researchID" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="subspecies" optional="YES" attributeType="String"/>
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <relationship name="relRatPar" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Participant" inverseName="relParRat" inverseEntity="Participant"/>
+    </entity>
+    <entity name="Reintervention" representedClassName="Reintervention" syncable="YES">
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="indication" optional="YES" attributeType="String"/>
+        <attribute name="notes" optional="YES" attributeType="String"/>
+        <attribute name="reinterventionUUID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="type" optional="YES" attributeType="String"/>
+        <relationship name="relReintervMVUK" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MelodyValveUK" inverseName="reinterventions" inverseEntity="MelodyValveUK"/>
     </entity>
 </model>

@@ -35,7 +35,7 @@ struct AddParticipantView: View {
         subspeciesListData.split(separator: ",").map(String.init)
     }
 
-    var nextResearchID: Int32 {
+    var nextResearchID: Int16 {
         let lastID = participants.first?.researchID ?? 0
         return lastID + 1
     }
@@ -98,6 +98,17 @@ struct AddParticipantView: View {
                             Image(systemName: "person.fill.checkmark")
                                 .foregroundStyle(.tint)
                             Text("A Human Subject record will be created automatically")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                if selectedSpecies.lowercased() == "rat" {
+                    Section {
+                        HStack {
+                            Image(systemName: "pawprint.fill")
+                                .foregroundStyle(.tint)
+                            Text("A Rat record will be created automatically")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -171,7 +182,18 @@ struct AddParticipantView: View {
             humanSubject.relHumPar = newParticipant
             newParticipant.relParHum = humanSubject
         }
-
+        
+        if selectedSpecies.lowercased() == "rat" {
+            let rat = Rats(context: viewContext)
+            rat.ratUUID = UUID()
+            rat.timestamp = Date()
+            rat.ratID = nextRatID()
+            rat.researchID = newParticipant.researchID
+            rat.subspecies = newParticipant.subspecies
+            rat.relRatPar = newParticipant
+            newParticipant.relParRat = rat
+        }
+        
         if let project {
             project.addToParticipants(newParticipant)
         }
@@ -179,7 +201,13 @@ struct AddParticipantView: View {
         try? viewContext.save()
         dismiss()
     }
-
+    private func nextRatID() -> Int16 {
+        let request: NSFetchRequest<Rats> = Rats.fetchRequest()
+        request.sortDescriptors = [NSSortDescriptor(key: "ratID", ascending: false)]
+        request.fetchLimit = 1
+        let maxID = (try? viewContext.fetch(request).first?.ratID) ?? 0
+        return maxID + 1
+    }
 }
 
 #Preview {

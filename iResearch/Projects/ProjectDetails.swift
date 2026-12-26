@@ -38,8 +38,14 @@ struct ProjectDetailView: View {
                     LabeledContent("ID", value: project.projectID ?? "—")
                     LabeledContent("UUID", value: project.projectUUID?.uuidString ?? "—")
                 }
+                
+                if project.projectName == "Pentoxifylline" {
+                    PentoxifyllineSummarySection(participants: linkedParticipants)
+                }
             }
-
+            
+          
+            
             // MARK: - Participants
             Section {
                 if linkedParticipants.isEmpty {
@@ -126,6 +132,8 @@ struct ProjectDetailView: View {
         switch project.projectName {
         case "Melody Valve UK":
             MelodyValveUKView(participant: participant, project: project)
+        case "Pentoxifylline":
+            PentoxifyllineRatView(participant: participant)
         default:
             ParticipantDetailView(participant: participant)
         }

@@ -47,11 +47,11 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Tab Definition
 enum AppTab: String, CaseIterable, Identifiable {
     case projects
     case participants
     case humanSubjects
+    case rats
     case statistics
 
     var id: String { rawValue }
@@ -61,6 +61,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .projects:      return "Projects"
         case .participants:  return "All Participants"
         case .humanSubjects: return "Humans"
+        case .rats:          return "Rats"          // new
         case .statistics:    return "Statistics"
         }
     }
@@ -70,6 +71,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .projects:      return "folder.fill"
         case .participants:  return "person.2.fill"
         case .humanSubjects: return "person.fill.checkmark"
+        case .rats:          return "pawprint.fill" // new
         case .statistics:    return "chart.bar.fill"
         }
     }
@@ -83,6 +85,8 @@ enum AppTab: String, CaseIterable, Identifiable {
             NavigationStack { AllParticipantsView() }
         case .humanSubjects:
             NavigationStack { AllHumanSubjectsView() }
+        case .rats:
+            NavigationStack { AllRatsView() }
         case .statistics:
             NavigationStack { StatisticsView() }
         }

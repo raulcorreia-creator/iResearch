@@ -71,12 +71,17 @@ struct ParticipantDetailView: View {
                        .foregroundStyle(.secondary)
                } else {
                    ForEach(linkedProjects) { project in
-                       NavigationLink(destination: MelodyValveUKView(participant: participant, project: project)) {
-                           HStack {
-                               Image(systemName: "folder.fill")
-                                   .foregroundStyle(.tint)
-                               Text(project.projectName ?? "Unnamed Project")
+                       switch project.projectName {
+                       case "Melody Valve UK":
+                           NavigationLink(destination: MelodyValveUKView(participant: participant, project: project)) {
+                               projectLabel(project)
                            }
+                       case "Pentoxifylline":
+                           NavigationLink(destination: PentoxifyllineRatView(participant: participant)) {
+                               projectLabel(project)
+                           }
+                       default:
+                           projectLabel(project)
                        }
                    }
                }
@@ -99,6 +104,14 @@ struct ParticipantDetailView: View {
        editedSex = participant.sex ?? "Unknown"
        isEditing = true
    }
+    
+    private func projectLabel(_ project: Project) -> some View {
+        HStack {
+            Image(systemName: "folder.fill")
+                .foregroundStyle(.tint)
+            Text(project.projectName ?? "Unnamed Project")
+        }
+    }
 
    private func saveChanges() {
        participant.species = editedSpecies
