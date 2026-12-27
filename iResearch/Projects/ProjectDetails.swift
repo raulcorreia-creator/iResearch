@@ -1,120 +1,172 @@
 //
-//  ProjectDetailView.swift
+//  ProjectDetails.swift
 //  iResearch
-//
-//  Created by Raul Correia on 11/06/2026.
 //
 
 import SwiftUI
 import CoreData
 
+// MARK: - Dashboard
+
 struct ProjectDetailView: View {
-    @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject var project: Project
+    @State private var showingEdit = false
 
-    @State private var isEditing = false
-    @State private var editedName = ""
-    @State private var editedID = ""
-    @State private var editedColor: Color = .blue
-    @State private var showingAddNewParticipant = false
-    @State private var showingLinkParticipant = false
-
-    var linkedParticipants: [Participant] {
-        (project.participants as? Set<Participant>)?.sorted {
-            $0.researchID < $1.researchID
-        } ?? []
-    }
+    private var participants: [Participant] { project.sortedParticipants }
+    private var accent: Color { Color(hex: project.colorHex ?? "8E8E93") }
 
     var body: some View {
-        Form {
-            // MARK: - Project Info
-            Section("Project Info") {
-                if isEditing {
-                    TextField("Project Name", text: $editedName)
-                    TextField("Project ID", text: $editedID)
-                    ColorPicker("Project Color", selection: $editedColor, supportsOpacity: false)
-                } else {
-                    LabeledContent("Name", value: project.projectName ?? "Unnamed")
-                    LabeledContent("ID", value: project.projectID ?? "—")
-                    LabeledContent("UUID", value: project.projectUUID?.uuidString ?? "—")
+        List {
+            // MARK: Header and tiles
+            Section {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 8) {
+                        Circle()
+                            .fill(accent)
+                            .frame(width: 12, height: 12)
+                        Text("Project \(project.projectID ?? "—")")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
+                        StatTile(title: "Participants", value: participants.count, symbol: "person.3.fill", color: accent)
+                        ForEach(speciesCounts, id: \.name) { item in
+                            StatTile(
+                                title: item.name,
+                                value: item.count,
+                                symbol: item.name.lowercased() == "human" ? "person.fill" : "pawprint.fill",
+                                color: accent
+                            )
+                        }
+                    }
                 }
-                
-                if project.projectName == "Pentoxifylline" {
-                    PentoxifyllineSummarySection(participants: linkedParticipants)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+
+            if !participants.isEmpty {
+                Section("Sex") {
+                    ForEach(["Male", "Female", "Unknown"], id: \.self) { sex in
+                        LabeledContent(sex, value: "\(count(sex: sex))")
+                    }
+                }
+
+                if let latest = participants.compactMap(\.timestamp).max() {
+                    Section("Activity") {
+                        LabeledContent("Last participant added") {
+                            Text(latest, style: .date)
+                        }
+                    }
                 }
             }
-            
-          
-            
-            // MARK: - Participants
+
+            // MARK: Project-specific summaries
+            if project.projectName == "Pentoxifylline" {
+                PentoxifyllineSummarySection(participants: participants)
+            }
+
             Section {
-                if linkedParticipants.isEmpty {
-                    Text("No participants linked")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(linkedParticipants) { participant in
-                        NavigationLink(destination: destinationView(for: participant)) {
-                            HStack(spacing: 12) {
-                                Image(systemName: participant.species?.lowercased() == "human" ? "person.fill" : "pawprint.fill")
-                                    .foregroundStyle(.tint)
-                                    .frame(width: 28)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    HStack(spacing: 6) {
-                                        Text(String(format: "ID: %03d", participant.researchID))
-                                            .font(.headline)
-                                        let first = participant.relParHum?.firstName ?? ""
-                                        let last = participant.relParHum?.surname ?? ""
-                                        let name = "\(first) \(last)".trimmingCharacters(in: .whitespaces)
-                                        if !name.isEmpty {
-                                            Text("·")
-                                                .foregroundStyle(.secondary)
-                                            Text(name)
-                                                .font(.headline)
-                                        }
-                                    }
-                                    HStack(spacing: 6) {
-                                        Text(participant.species ?? "Unknown")
-                                        Text("·")
-                                        Text(participant.sex ?? "Unknown")
-                                    }
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                    .onDelete(perform: unlinkParticipants)
-                }
-            } header: {
-                HStack {
-                    Text("Participants (\(linkedParticipants.count))")
-                    Spacer()
-                    Menu {
-                        Button {
-                            showingAddNewParticipant = true
-                        } label: {
-                            Label("New Participant", systemImage: "person.badge.plus")
-                        }
-                        Button {
-                            showingLinkParticipant = true
-                        } label: {
-                            Label("Link Existing", systemImage: "person.2.badge.plus")
-                        }
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .foregroundStyle(.tint)
-                    }
+                NavigationLink {
+                    ProjectParticipantsView(project: project)
+                } label: {
+                    Label("All participants (\(participants.count))", systemImage: "list.bullet")
                 }
             }
         }
         .navigationTitle(project.projectName ?? "Project")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.large)
+        .sidebar(.detailOnly)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button(isEditing ? "Done" : "Edit") {
-                    if isEditing { saveChanges() }
-                    else { enterEditMode() }
+                Button("Edit") { showingEdit = true }
+            }
+        }
+        .sheet(isPresented: $showingEdit) {
+            EditProjectView(project: project)
+        }
+    }
+
+    private var speciesCounts: [(name: String, count: Int)] {
+        Dictionary(grouping: participants) { $0.species ?? "Unknown" }
+            .map { (name: $0.key, count: $0.value.count) }
+            .sorted { $0.name < $1.name }
+    }
+
+    private func count(sex: String) -> Int {
+        participants.filter {
+            let value = $0.sex ?? "Unknown"
+            // Anything that is not Male or Female counts as Unknown.
+            return sex == "Unknown" ? value != "Male" && value != "Female" : value == sex
+        }.count
+    }
+}
+
+private struct StatTile: View {
+    let title: String
+    let value: Int
+    let symbol: String
+    let color: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(color)
+            Text("\(value)")
+                .font(.largeTitle.bold())
+                .monospacedDigit()
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Participant list
+
+struct ProjectParticipantsView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @ObservedObject var project: Project
+
+    @State private var showingAddNewParticipant = false
+    @State private var showingLinkParticipant = false
+
+    private var participants: [Participant] { project.sortedParticipants }
+
+    var body: some View {
+        List {
+            if participants.isEmpty {
+                Text("No participants linked")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(participants) { participant in
+                    NavigationLink(destination: destinationView(for: participant)) {
+                        row(for: participant)
+                    }
+                }
+                .onDelete(perform: unlinkParticipants)
+            }
+        }
+        .navigationTitle("Participants")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button {
+                        showingAddNewParticipant = true
+                    } label: {
+                        Label("New Participant", systemImage: "person.badge.plus")
+                    }
+                    Button {
+                        showingLinkParticipant = true
+                    } label: {
+                        Label("Link Existing", systemImage: "person.2.badge.plus")
+                    }
+                } label: {
+                    Label("Add", systemImage: "plus")
                 }
             }
         }
@@ -126,7 +178,27 @@ struct ProjectDetailView: View {
         }
     }
 
-    // MARK: - Router
+    private func row(for participant: Participant) -> some View {
+        let first = participant.relParHum?.firstName ?? ""
+        let last = participant.relParHum?.surname ?? ""
+        let name = "\(first) \(last)".trimmingCharacters(in: .whitespaces)
+        let number = String(format: "ID: %03d", participant.researchID)
+
+        return HStack(spacing: 12) {
+            Image(systemName: participant.species?.lowercased() == "human" ? "person.fill" : "pawprint.fill")
+                .foregroundStyle(.tint)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name.isEmpty ? number : "\(number) · \(name)")
+                    .font(.headline)
+                Text("\(participant.species ?? "Unknown") · \(participant.sex ?? "Unknown")")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
     @ViewBuilder
     private func destinationView(for participant: Participant) -> some View {
         switch project.projectName {
@@ -139,27 +211,63 @@ struct ProjectDetailView: View {
         }
     }
 
-    // MARK: - Private Functions
-    private func enterEditMode() {
-        editedName = project.projectName ?? ""
-        editedID = project.projectID ?? ""
-        editedColor = Color(hex: project.colorHex ?? "8E8E93")
-        isEditing = true
-    }
-
-    private func saveChanges() {
-        project.projectName = editedName.trimmingCharacters(in: .whitespaces)
-        project.projectID = editedID.trimmingCharacters(in: .whitespaces)
-        project.colorHex = editedColor.toHex()
-        try? viewContext.save()
-        isEditing = false
-    }
-
     private func unlinkParticipants(at offsets: IndexSet) {
-        offsets.map { linkedParticipants[$0] }.forEach {
+        offsets.map { participants[$0] }.forEach {
             project.removeFromParticipants($0)
         }
         try? viewContext.save()
     }
 }
 
+// MARK: - Edit sheet
+
+private struct EditProjectView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var project: Project
+
+    @State private var name = ""
+    @State private var projectID = ""
+    @State private var color: Color = .blue
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Project Name", text: $name)
+                TextField("Project ID", text: $projectID)
+                ColorPicker("Project Color", selection: $color, supportsOpacity: false)
+                LabeledContent("UUID", value: project.projectUUID?.uuidString ?? "—")
+            }
+            .navigationTitle("Edit Project")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: save)
+                }
+            }
+            .onAppear {
+                name = project.projectName ?? ""
+                projectID = project.projectID ?? ""
+                color = Color(hex: project.colorHex ?? "8E8E93")
+            }
+        }
+    }
+
+    private func save() {
+        project.projectName = name.trimmingCharacters(in: .whitespaces)
+        project.projectID = projectID.trimmingCharacters(in: .whitespaces)
+        project.colorHex = color.toHex()
+        try? viewContext.save()
+        dismiss()
+    }
+}
+
+// MARK: - Helpers
+
+extension Project {
+    var sortedParticipants: [Participant] {
+        (participants as? Set<Participant>)?.sorted { $0.researchID < $1.researchID } ?? []
+    }
+}
